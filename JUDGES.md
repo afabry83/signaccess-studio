@@ -1,5 +1,8 @@
 # SignAccess Studio · Judge walkthrough
 
+**Quick start** — Run Start.cmd and choose **Load demo workspace** on Home to download two full lessons, signed feedback, Wi-Fi and workshop examples from www.gianasso.it. Files are verified before installation. Search for **DEAF** in SignMemory. Saved translations require no API key. Live requests in the local edition use your own key.
+
+
 Built by Fabrizio Gianasso, a Deaf developer and Italian Sign Language teacher. Search ASL recordings, check translations against the original signing and communicate with someone who uses spoken English.
 
 ## First visit

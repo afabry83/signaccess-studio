@@ -283,6 +283,10 @@ class Handler(BaseHTTPRequestHandler):
             if not 0<n<=(100_000_000 if self.path=="/upload" else 2_000_000):
                 raise ValueError("Invalid size. Video limit 100 MB.")
             body=self.rfile.read(n)
+            if self.path=="/load-demo":
+                import demo_loader
+                demo_loader.install(DATA,items,media,save,LOCK)
+                return self.reply(True)
             if JUDGE and self.path in ("/live","/offer","/end-live","/speak"):
                 return self.reply(self.server.guard.request(self.path,json.loads(body)))
             if self.path in ("/live","/metrics","/speak"):

@@ -143,6 +143,15 @@ function guide(){
  }
  page.querySelector('.studioIntro').append(btn('How Sign-Speak helps →',impactGuide,'link'))
 
+ if(typeof browserApi==='undefined'&&!db.judge&&!db.items.some(i=>i.id==='full-1')){
+  page.querySelector('.studioIntro').append(btn('Load demo workspace',async e=>{
+   const b=e.currentTarget
+   b.disabled=true;b.textContent='Downloading examples…'
+   try{await api('load-demo',{});await refresh();home();toast('Examples ready. Search for DEAF in SignMemory.')}
+   catch{toast('Could not load examples. Check your connection and retry.')}
+   finally{b.disabled=false;b.textContent='Load demo workspace'}
+  },'primary'))
+ }
  groupBar($('groups'))
  const start=btn('Try the Wi-Fi example',()=>startExample('SignPoint',true),'primary')
  if($('tryWord').hidden)page.querySelector('p').after(start)

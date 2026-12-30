@@ -1,7 +1,7 @@
 """Allowlist-only judge build without personal media."""
 from pathlib import Path
 import json, zipfile
-files='Start.cmd screenshots/home.png screenshots/signpoint.png screenshots/signform.png README.md JUDGES.md studio.py judge.py iris.py index.html style.css app.js actions.js reader.html'.split()
+files='Start.cmd screenshots/home.png screenshots/signpoint.png screenshots/signform.png README.md JUDGES.md studio.py demo_loader.py judge.py iris.py index.html style.css app.js actions.js reader.html'.split()
 target=Path('SignAccess-Studio.zip')
 with zipfile.ZipFile(target,'w',zipfile.ZIP_DEFLATED) as z:
     for name in files:

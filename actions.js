@@ -139,6 +139,15 @@ const stationTitle='Accessible station · Passenger feedback'
 async function startExample(kind,wifi=false,preview=false){
  const title=kind==='SignPoint'?wifiTitle:'ASL workshop registration'
  const existing=(db.judge?[]:await workDB()).filter(p=>p.kind===kind&&p.title===title)
+ if(!existing.length&&!db.judge&&db.items.some(i=>i.id==='wifi-connection')){
+  const point=kind==='SignPoint'
+  const fields=(point?['Network · Which network did you select?','Connection · What happened when you tried?','Support · How can we reach you?']:templates[title]).map((q,j)=>newField(q,.83,.31+j*.25))
+  const ids=point?['','wifi-connection','wifi-support']:['form-workshop','','']
+  fields.forEach((f,j)=>{if(ids[j]){f.video=ids[j];f.text=db.items.find(i=>i.id===f.video)?.text||''}})
+  const sample={id:"signed-sample-"+kind,kind,title,fields,updated:Date.now(),image:point?await new Promise(r=>wifiExample().toBlob(r)):null}
+  await workDB(sample)
+  existing.push(sample)
+ }
  const score=p=>p.fields.filter(f=>f.approved||f.text||f.video).length
  existing.sort((a,b)=>score(b)-score(a)||b.updated-a.updated)
  if(preview||db.judge){
