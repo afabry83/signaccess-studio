@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SignReview · Offline</title>
+<style>body{background:#f4f6fb;color:#17243e;margin:4%;font:16px system-ui}main{display:grid;grid-template-columns:3fr 2fr;gap:20px}section{min-width:0}figure{position:relative;margin:0 auto;width:fit-content;max-width:100%}figure video{width:auto;max-width:100%;max-height:66vh}#list video{max-height:32vh;background:#17243e;border-radius:12px}video,canvas{width:100%;display:block}canvas{pointer-events:none;position:absolute;inset:0}button{cursor:pointer;background:white;text-align:left;border:1px solid #dfe4f4;border-radius:12px;padding:14px;color:#4346ae;font:inherit;width:100%;margin:5px 0;overflow-wrap:anywhere}#list{max-height:80vh;overflow:auto}#cap{font-size:20px}@media(max-width:720px){main{display:block}}</style>
+<h1 id="title"></h1><main><section><figure><video controls playsinline id="movie"></video><canvas id="art"></canvas></figure><p id="cap"></p></section><section id="list"></section></main>
+<script>
+const data=/*DATA*/null
+const get=id=>document.getElementById(id),v=get('movie'),a=get('art'),list=get('list')
+get('title').textContent=data.title;v.src=data.video
+v.ontimeupdate=()=>get('cap').textContent=data.segments.find(s=>v.currentTime>=s.start&&v.currentTime<s.end)?.text||''
+v.onplay=()=>{a.width=a.width;list.querySelectorAll('video').forEach(x=>x.pause())}
+function jump(n){
+ v.pause();v.currentTime=n.time??n.start
+ const w=a.width=v.videoWidth,h=a.height=v.videoHeight,c=a.getContext('2d')
+ c.strokeStyle='#ffdc42';c.lineWidth=Math.max(w,h)/150
+ for(const m of n.marks||[]){
+ const pts=m.points.map(([x,y])=>[x*w,y*h]),[x,y]=pts[0],[u,z]=pts.at(-1)
+ c.beginPath()
+ if(m.tool==='Circle')c.ellipse((x+u)/2,(y+z)/2,Math.abs(u-x)/2,Math.abs(z-y)/2,0,0,7)
+ else{c.moveTo(x,y);for(const p of pts)c.lineTo(...p)
+ if(m.tool==='Arrow')for(const d of [-.55,.55]){const angle=Math.atan2(z-y,u-x)+d;c.moveTo(u,z);c.lineTo(u-c.lineWidth*4*Math.cos(angle),z-c.lineWidth*4*Math.sin(angle))}}
+ c.stroke()}
+}
+for(const n of [...data.notes.sort((a,b)=>a.time-b.time),...data.segments]){
+ const b=document.createElement('button')
+ b.textContent=new Date((n.time??n.start)*1000).toISOString().slice(11,19)+' · '+(n.kind||'Transcript')+' · '+(n.text||'')+((n.kind?n.status==='completed'&&!n.confirmed:!data.confirmed)?' (draft)':'')
+ b.onclick=()=>jump(n);list.append(b)
+ if(n.video){const clip=document.createElement('video');clip.controls=true;clip.src=n.video;clip.onplay=()=>jump(n);list.append(clip)}
+}
+</script></html>
+
